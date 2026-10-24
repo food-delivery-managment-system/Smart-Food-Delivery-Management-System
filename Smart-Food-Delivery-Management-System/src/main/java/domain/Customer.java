@@ -1,32 +1,17 @@
 package domain;
 
-public class Customer {
-	private String email;
-	private String password;
-	private String name;
-	
-	public Customer(String name, String email, String password) {
-        this.name = name;
-        this.email = email;
-        this.password = password;
-    } 
-	
-	public String getEmail() {
-		return email;
-	}
-	public void setEmail(String email) {
-		this.email = email;
-	}
-	public String getPassword() {
-		return password;
-	}
-	public void setPassword(String password) {
-		this.password = password;
-	}
-	public String getName() {
-		return name;
-	}
-	public void setName(String name) {
-		this.name = name;
-	}
+public class Customer extends User {
+    private String deliveryAddress;
+    private double distanceToRestaurantKm;
+
+    public Customer(String userId, String username, String password, String email, String deliveryAddress, double distanceToRestaurantKm) {
+        super(userId, username, password, email);
+        this.deliveryAddress = deliveryAddress;
+        this.distanceToRestaurantKm = distanceToRestaurantKm;
+    }
+
+    public String getDeliveryAddress() { return deliveryAddress; }
+    public double getDistanceToRestaurantKm() { return distanceToRestaurantKm; }
+    public void setDeliveryAddress(String deliveryAddress) { this.deliveryAddress = deliveryAddress; }
+    public void setDistanceToRestaurantKm(double distanceToRestaurantKm) { this.distanceToRestaurantKm = distanceToRestaurantKm; }
 }
