@@ -1,6 +1,15 @@
+# Eclipse IDE files
+.classpath
+.project
+.settings/
+
+# Compiled class files & build outputs
 target/
-.idea/
-*.iml
-.env
-.env.*
-!*.env.example
+*.class
+
+# Maven build outputs
+bin/
+
+# IDE and OS specific files
+.DS_Store
+Thumbs.db
