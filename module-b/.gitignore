@@ -1,15 +1,20 @@
-# Eclipse IDE files
+# Eclipse metadata & IDE files
+.metadata/
 .classpath
 .project
 .settings/
 
 # Compiled class files & build outputs
+bin/
 target/
 *.class
 
 # Maven build outputs
-bin/
+*.jar
+*.war
+*.ear
 
-# IDE and OS specific files
+# Logs & temp files
+*.log
 .DS_Store
 Thumbs.db
