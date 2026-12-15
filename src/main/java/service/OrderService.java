@@ -1,0 +1,62 @@
+package service;
+
+import domain.Order;
+import domain.OrderItem;
+import domain.OrderStatus;
+
+public class OrderService {
+
+    public Order placeOrder(Order order) {
+        if (order == null || order.getItems() == null || order.getItems().isEmpty()) {
+            throw new IllegalArgumentException("Order cannot be null or empty");
+        }
+
+        if (order.getCustomer() == null || order.getRestaurant() == null) {
+            throw new IllegalArgumentException("Order must have a customer and restaurant");
+        }
+
+        String deliveryAddress = order.getCustomer().getDeliveryAddress();
+        if (deliveryAddress == null || deliveryAddress.isBlank()) {
+            throw new IllegalArgumentException("A delivery address is required");
+        }
+
+        double deliveryDistanceKm = order.getCustomer().getDistanceToRestaurantKm();
+        if (!Double.isFinite(deliveryDistanceKm) || deliveryDistanceKm < 0) {
+            throw new IllegalArgumentException("Delivery distance must be a non-negative number");
+        }
+
+        for (OrderItem item : order.getItems()) {
+            if (item == null || item.getMenuItem() == null) {
+                throw new IllegalArgumentException("Order items must include a menu item");
+            }
+            if (item.getQuantity() <= 0) {
+                throw new IllegalArgumentException("Invalid quantity");
+            }
+            if (!item.getMenuItem().isAvailable()) {
+                throw new IllegalArgumentException("Contains unavailable items");
+            }
+        }
+
+        if (deliveryDistanceKm > order.getRestaurant().getMaxDeliveryDistanceKm()) {
+            throw new IllegalStateException("Outside delivery zone");
+        }
+
+        double subtotal = order.getItems().stream().mapToDouble(OrderItem::getTotalPrice).sum();
+        if (subtotal < order.getRestaurant().getMinOrderValue()) {
+            throw new IllegalStateException("Below minimum order value");
+        }
+
+        order.setStatus(OrderStatus.PENDING);
+        return order;
+    }
+
+    public void cancelOrder(Order order) {
+        if (order == null) {
+            throw new IllegalArgumentException("Order is required");
+        }
+        if (order.getStatus() != OrderStatus.PENDING) {
+            throw new IllegalStateException("Cannot cancel order after preparation started");
+        }
+        order.setStatus(OrderStatus.CANCELLED);
+    }
+}
