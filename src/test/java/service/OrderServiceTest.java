@@ -115,10 +115,62 @@ class OrderServiceTest {
     }
 
     @Test
+    void acceptsTheRequiredOrderLifecycle() {
+        Order order = new StandardOrder("ORD-10", customer, restaurant,
+                Collections.singletonList(new OrderItem(validItem, 1)));
+        orderService.placeOrder(order);
+
+        orderService.updateOrderStatus(order, OrderStatus.CONFIRMED);
+        orderService.updateOrderStatus(order, OrderStatus.PREPARING);
+        orderService.updateOrderStatus(order, OrderStatus.READY);
+        orderService.updateOrderStatus(order, OrderStatus.OUT_FOR_DELIVERY);
+        orderService.updateOrderStatus(order, OrderStatus.DELIVERED);
+
+        assertEquals(OrderStatus.DELIVERED, order.getStatus());
+    }
+
+    @Test
+    void rejectsSkippingAnOrderLifecycleStatus() {
+        Order order = new StandardOrder("ORD-11", customer, restaurant,
+                Collections.singletonList(new OrderItem(validItem, 1)));
+
+        assertThrows(IllegalStateException.class,
+                () -> orderService.updateOrderStatus(order, OrderStatus.PREPARING));
+        assertEquals(OrderStatus.PENDING, order.getStatus());
+    }
+
+    @Test
+    void deliveredOrderCannotChangeStatusAgain() {
+        Order order = new StandardOrder("ORD-12", customer, restaurant,
+                Collections.singletonList(new OrderItem(validItem, 1)));
+        orderService.updateOrderStatus(order, OrderStatus.CONFIRMED);
+        orderService.updateOrderStatus(order, OrderStatus.PREPARING);
+        orderService.updateOrderStatus(order, OrderStatus.READY);
+        orderService.updateOrderStatus(order, OrderStatus.OUT_FOR_DELIVERY);
+        orderService.updateOrderStatus(order, OrderStatus.DELIVERED);
+
+        assertThrows(IllegalStateException.class,
+                () -> orderService.updateOrderStatus(order, OrderStatus.PREPARING));
+        assertEquals(OrderStatus.DELIVERED, order.getStatus());
+    }
+
+    @Test
+    void rejectsNullOrderOrStatusUpdates() {
+        assertThrows(IllegalArgumentException.class,
+                () -> orderService.updateOrderStatus(null, OrderStatus.CONFIRMED));
+
+        Order order = new StandardOrder("ORD-13", customer, restaurant,
+                Collections.singletonList(new OrderItem(validItem, 1)));
+        assertThrows(IllegalArgumentException.class,
+                () -> orderService.updateOrderStatus(order, null));
+    }
+
+    @Test
     void cannotCancelAnOrderAfterPreparationStarts() {
         Order order = new StandardOrder("ORD-9", customer, restaurant,
                 Collections.singletonList(new OrderItem(validItem, 1)));
-        order.setStatus(OrderStatus.PREPARING);
+        orderService.updateOrderStatus(order, OrderStatus.CONFIRMED);
+        orderService.updateOrderStatus(order, OrderStatus.PREPARING);
 
         assertThrows(IllegalStateException.class, () -> orderService.cancelOrder(order));
     }

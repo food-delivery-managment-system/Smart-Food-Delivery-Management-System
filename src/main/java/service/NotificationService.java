@@ -1,5 +1,9 @@
 package service;
 import integration.OrderDeliveryView;
+import integration.OrderAdapter;
+import domain.Order;
+import domain.OrderStatus;
+import domain.OrderStatusObserver;
 import notification.Notification;
 import notification.NotificationSender;
 import java.time.LocalDateTime;
@@ -7,7 +11,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 /** Creates notifications and delegates delivery to a pluggable sender. */
-public class NotificationService {
+public class NotificationService implements OrderStatusObserver {
     private final NotificationSender sender;
     private final List<Notification> history = new ArrayList<>();
     public NotificationService(NotificationSender sender) {
@@ -28,6 +32,17 @@ public class NotificationService {
     public void notifyOrderStatusChanged(OrderDeliveryView order, String status) {
         if (status == null || status.isBlank()) throw new IllegalArgumentException("Status is required");
         notifyOrderEvent(order, "Your order status is now: " + status + ".");
+    }
+    @Override
+    public void onStatusChanged(Order order, OrderStatus previousStatus, OrderStatus currentStatus) {
+        OrderDeliveryView view = new OrderAdapter(order);
+        if (currentStatus == OrderStatus.OUT_FOR_DELIVERY) {
+            notifyOutForDelivery(view);
+        } else if (currentStatus == OrderStatus.DELIVERED) {
+            notifyDelivered(view);
+        } else {
+            notifyOrderStatusChanged(view, currentStatus.name());
+        }
     }
     private void notifyOrderEvent(OrderDeliveryView order, String message) {
         if (order == null) throw new IllegalArgumentException("Order is required");

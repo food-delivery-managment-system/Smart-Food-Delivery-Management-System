@@ -3,8 +3,19 @@ package service;
 import domain.Order;
 import domain.OrderItem;
 import domain.OrderStatus;
+import domain.OrderStatusObserver;
 
 public class OrderService {
+
+    private final OrderStatusObserver statusObserver;
+
+    public OrderService() {
+        this(null);
+    }
+
+    public OrderService(OrderStatusObserver statusObserver) {
+        this.statusObserver = statusObserver;
+    }
 
     public Order placeOrder(Order order) {
         if (order == null || order.getItems() == null || order.getItems().isEmpty()) {
@@ -46,8 +57,17 @@ public class OrderService {
             throw new IllegalStateException("Below minimum order value");
         }
 
-        order.setStatus(OrderStatus.PENDING);
+        if (statusObserver != null) {
+            order.addStatusObserver(statusObserver);
+        }
         return order;
+    }
+
+    public void updateOrderStatus(Order order, OrderStatus newStatus) {
+        if (order == null) {
+            throw new IllegalArgumentException("Order is required");
+        }
+        order.transitionTo(newStatus);
     }
 
     public void cancelOrder(Order order) {
@@ -57,6 +77,6 @@ public class OrderService {
         if (order.getStatus() != OrderStatus.PENDING) {
             throw new IllegalStateException("Cannot cancel order after preparation started");
         }
-        order.setStatus(OrderStatus.CANCELLED);
+        order.transitionTo(OrderStatus.CANCELLED);
     }
 }
