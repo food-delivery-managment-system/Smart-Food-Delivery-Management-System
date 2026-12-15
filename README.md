@@ -23,4 +23,6 @@ This is one Java 17 Maven project combining both supplied codebases. The core or
 
 ## Email configuration
 
+The default `AuthService` uses `SmtpEmailService` to send the registration welcome email. Delivery updates use `NotificationService`; pass it `SmtpEmailSender.fromEnvironment()` when creating it to send through the same SMTP account. Unit tests inject Mockito mocks, so they do not send real messages.
+
 For real SMTP email, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_FROM` in your local run configuration. Use a provider app password and keep credentials out of source files.

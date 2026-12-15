@@ -21,7 +21,7 @@ public class AuthService {
 
     // Default Constructor
     public AuthService() {
-        this.emailService = new EmailService();
+        this.emailService = new SmtpEmailService();
         loadUsersFromFile();
     }
 
