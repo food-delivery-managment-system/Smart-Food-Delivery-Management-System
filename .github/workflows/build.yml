@@ -33,6 +33,7 @@ jobs:
           cache: maven
 
       - name: Build, test, and analyze
+        working-directory: Smart-Food-Delivery-Management-System
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
