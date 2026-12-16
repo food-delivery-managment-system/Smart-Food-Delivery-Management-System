@@ -2,6 +2,9 @@ package service;
 import domain.driver.*;
 import integration.OrderDeliveryView;
 import org.junit.jupiter.api.Test;
+import notification.NotificationSender;
+import org.mockito.ArgumentCaptor;
+import static org.mockito.Mockito.*;
 import strategy.driver.*;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
@@ -19,6 +22,29 @@ class DriverServiceTest {
   s.addDriver(d);
   Driver result = s.assignDriver(order(4,2), new FastestDriverStrategy());
   assertSame(d,result); assertEquals(DriverStatus.BUSY,d.getStatus());
+ }
+ @Test void sendsDriverAssignedNotificationAfterSuccessfulAssignment() {
+  NotificationSender sender = mock(NotificationSender.class);
+  NotificationService notifications = new NotificationService(sender);
+  DriverService service = new DriverService(notifications);
+  MotorcycleDriver driver = new MotorcycleDriver("m", "Mina", 0, 0, 30, 10);
+  OrderDeliveryView order = order(4, 2);
+  service.addDriver(driver);
+
+  assertSame(driver, service.assignDriver(order, new FastestDriverStrategy()));
+
+  ArgumentCaptor<String> message = ArgumentCaptor.forClass(String.class);
+  verify(sender).send(eq("customer@example.com"), contains("o1"), message.capture());
+  assertTrue(message.getValue().contains("Mina"));
+ }
+ @Test void doesNotNotifyWhenNoDriverCanBeAssigned() {
+  NotificationSender sender = mock(NotificationSender.class);
+  DriverService service = new DriverService(new NotificationService(sender));
+  service.addDriver(new MotorcycleDriver("m", "Mina", 0, 0, 30, 2));
+
+  assertNull(service.assignDriver(order(4, 2), new FastestDriverStrategy()));
+
+  verifyNoInteractions(sender);
  }
  @Test void rejectsUnavailableOrIneligibleDrivers() {
   DriverService s = new DriverService();

@@ -9,6 +9,15 @@ import java.util.List;
 /** Finds eligible available drivers and marks the selected driver busy. */
 public class DriverService {
     private final List<Driver> drivers = new ArrayList<>();
+    private final NotificationService notificationService;
+
+    public DriverService() {
+        this(null);
+    }
+
+    public DriverService(NotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
     public void addDriver(Driver driver) {
         if (driver == null) throw new IllegalArgumentException("Driver is required");
         if (drivers.stream().anyMatch(d -> d.getId().equals(driver.getId()))) throw new IllegalArgumentException("Duplicate driver id");
@@ -26,6 +35,9 @@ public class DriverService {
         Driver selected = strategy.select(eligible, distance);
         if (selected == null || !eligible.contains(selected)) return null;
         selected.setStatus(DriverStatus.BUSY);
+        if (notificationService != null) {
+            notificationService.notifyDriverAssigned(order, selected.getName());
+        }
         return selected;
     }
 }
