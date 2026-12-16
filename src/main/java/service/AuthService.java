@@ -6,23 +6,30 @@ import domain.User;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.nio.file.Path;
+import java.util.Objects;
 
 public class AuthService {
     private Map<String, User> users = new HashMap<>();
     private User loggedInUser = null;
     private EmailService emailService;
-    private static final String USERS_FILE = "users.txt";
+    private final Path usersFile;
+    private static final Path DEFAULT_USERS_FILE = Path.of("users.txt");
 
     // Constructor with Dependency Injection for EmailService
     public AuthService(EmailService emailService) {
+        this(emailService, DEFAULT_USERS_FILE);
+    }
+
+    public AuthService(EmailService emailService, Path usersFile) {
         this.emailService = emailService;
+        this.usersFile = Objects.requireNonNull(usersFile, "Users file path is required");
         loadUsersFromFile();
     }
 
     // Default Constructor
     public AuthService() {
-        this.emailService = new SmtpEmailService();
-        loadUsersFromFile();
+        this(new SmtpEmailService(), DEFAULT_USERS_FILE);
     }
 
     public boolean register(User user) {
@@ -49,24 +56,32 @@ public class AuthService {
     private void saveUsersToFile() {
         List<String> lines = new java.util.ArrayList<>();
         for (User u : users.values()) {
+            String role;
+            String profileValue;
             double distance = 0.0;
-            
+
             if (u instanceof Customer) {
-                distance = ((Customer) u).getDistanceToRestaurantKm();
+                Customer customer = (Customer) u;
+                role = "CUSTOMER";
+                profileValue = customer.getDeliveryAddress();
+                distance = customer.getDistanceToRestaurantKm();
+            } else if (u instanceof Manager) {
+                role = "MANAGER";
+                profileValue = ((Manager) u).getRestaurantId();
+            } else {
+                continue;
             }
-            
-            String line = u.getUserId() + "," + 
-                          u.getUsername() + "," + 
-                          u.getPassword() + "," + 
-                          u.getEmail() + "," + 
-                          distance;
+
+            String line = u.getUserId() + "," + u.getUsername() + "," +
+                    u.getPassword() + "," + u.getEmail() + "," + role + "," +
+                    profileValue + "," + distance;
             lines.add(line);
         }
-        TextFileStorage.saveToFile(USERS_FILE, lines);
+        TextFileStorage.saveToFile(usersFile.toString(), lines);
     }
     
     private void loadUsersFromFile() {
-        List<String> lines = TextFileStorage.readFromFile(USERS_FILE);
+        List<String> lines = TextFileStorage.readFromFile(usersFile.toString());
         for (String line : lines) {
             String[] parts = line.split(",");
             if (parts.length >= 7) {
@@ -81,7 +96,7 @@ public class AuthService {
                 if ("CUSTOMER".equals(role)) {
                     users.put(id, new Customer(id, name, pass, email, phone, distance));
                 } else if ("MANAGER".equals(role)) {
-                    users.put(id, new Manager(id, name, pass, email, "REST-1"));
+                    users.put(id, new Manager(id, name, pass, email, phone));
                 }
             }
         }

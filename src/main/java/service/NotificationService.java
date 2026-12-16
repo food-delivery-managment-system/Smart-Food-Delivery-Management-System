@@ -6,6 +6,7 @@ import domain.OrderStatus;
 import domain.OrderStatusObserver;
 import notification.Notification;
 import notification.NotificationSender;
+import notification.SmtpEmailSender;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -22,6 +23,12 @@ public class NotificationService implements OrderStatusObserver {
         if (order == null || driverName == null || driverName.isBlank()) throw new IllegalArgumentException("Order and driver are required");
         send(order.getCustomerEmail(), "Driver assigned to order " + order.getOrderId(),
             "Hello " + safe(order.getCustomerName()) + ", driver " + driverName + " has been assigned to your order.");
+    }
+    public void notifyOrderPlaced(OrderDeliveryView order) {
+        if (order == null) throw new IllegalArgumentException("Order is required");
+        send(order.getCustomerEmail(), "We received your order " + order.getOrderId(),
+                "Hello " + safe(order.getCustomerName()) + ", we received your order. "
+                        + "We will notify you when it is out for delivery.");
     }
     public void notifyOutForDelivery(OrderDeliveryView order) {
         notifyOrderEvent(order, "Your order is out for delivery.");
@@ -54,4 +61,5 @@ public class NotificationService implements OrderStatusObserver {
     }
     private String safe(String name) { return name == null || name.isBlank() ? "Customer" : name; }
     public List<Notification> getHistory() { return Collections.unmodifiableList(history); }
+    public boolean isUsingSmtp() { return sender instanceof SmtpEmailSender; }
 }

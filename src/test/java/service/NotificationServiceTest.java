@@ -31,6 +31,12 @@ class NotificationServiceTest {
   verify(sender).send(eq("person@example.com"),contains("o-7"),contains("Lina"));
   assertEquals(1,service.getHistory().size());
  }
+ @Test void notifiesCustomerWhenOrderIsPlaced() {
+  NotificationService service = new NotificationService(sender);
+  service.notifyOrderPlaced(order());
+  verify(sender).send(eq("person@example.com"), contains("o-7"), contains("received your order"));
+  assertEquals(1, service.getHistory().size());
+ }
  @Test void notifiesDeliveryLifecycleEvents() {
   NotificationService service = new NotificationService(sender);
   service.notifyOutForDelivery(order()); service.notifyDelivered(order());

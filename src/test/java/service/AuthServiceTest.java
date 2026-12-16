@@ -6,14 +6,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import domain.Customer;
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Path;
 
 class AuthServiceTest {
 
 	private AuthService authService;
+    @TempDir
+    Path tempDir;
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService();
+        authService = new AuthService((recipient, subject, body) -> true, tempDir.resolve("users.txt"));
         Customer customer = new Customer("C1", "Bailasan", "123", "bisan@test.com", "Camp", 2.0);
         authService.register(customer);
     }
@@ -34,6 +38,14 @@ class AuthServiceTest {
 
         // Assert
         assertFalse(result);
+    }
+
+    @Test
+    void registeredCustomerCanSignInAfterReloadingStoredUsers() {
+        AuthService reloadedService = new AuthService(
+                (recipient, subject, body) -> true, tempDir.resolve("users.txt"));
+
+        assertTrue(reloadedService.login("bisan@test.com", "123"));
     }
 
 }
