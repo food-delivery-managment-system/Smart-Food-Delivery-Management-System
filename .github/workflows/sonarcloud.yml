@@ -2,9 +2,9 @@ name: Maven quality and SonarCloud
 
 on:
   push:
-    branches: [master, bailasan-work]
+    branches: [main, bailasan-work]
   pull_request:
-    branches: [master]
+    branches: [main]
 
 permissions:
   contents: read
