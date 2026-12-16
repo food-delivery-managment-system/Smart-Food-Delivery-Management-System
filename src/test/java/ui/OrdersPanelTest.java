@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.JButton;
+import javax.swing.JSpinner;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import java.awt.Component;
@@ -89,6 +90,47 @@ class OrdersPanelTest {
         });
     }
 
+    @Test
+    void emptyActionsCartRestaurantSwitchAndNoEligibleDriverAreHandled() throws Exception {
+        AppContext app = new AppContext();
+        OrdersPanel[] panel = new OrdersPanel[1];
+        onEdt(() -> {
+            panel[0] = new OrdersPanel(app, customer(), () -> { });
+
+            click(panel[0], "Review cart & checkout");
+            click(panel[0], "Advance status");
+            click(panel[0], "Cancel pending");
+            click(panel[0], "Assign fastest driver");
+            click(panel[0], "Record cash payment");
+            assertTrue(app.orders().isEmpty());
+
+            click(panel[0], "Add to cart");
+            click(panel[0], "Green Plate");
+            click(panel[0], "Add to cart");
+            assertTrue(findLabel(panel[0], "تمت إضافة") != null);
+            click(panel[0], "Clear cart");
+
+            find(panel[0], JSpinner.class).setValue(21);
+            click(panel[0], "Add to cart");
+            click(panel[0], "Review cart & checkout");
+            assertEquals(1, app.orders().size());
+
+            app.driverService().getDrivers().forEach(driver ->
+                    driver.setStatus(domain.driver.DriverStatus.BUSY));
+            selectFirstOrder(panel[0]);
+            click(panel[0], "Assign fastest driver");
+            assertFalse(app.assignedDrivers().containsKey(app.orders().get(0)));
+
+            click(panel[0], "Cancel pending");
+            selectFirstOrder(panel[0]);
+            click(panel[0], "Advance status");
+            click(panel[0], "Assign fastest driver");
+            click(panel[0], "Record cash payment");
+            click(panel[0], "Cancel pending");
+            assertEquals(OrderStatus.CANCELLED, app.orders().get(0).getStatus());
+        });
+    }
+
     private static Customer customer() {
         return new Customer("C-TEST", "Test Customer", "password", "customer@example.com", "Home", 3.0);
     }
@@ -101,6 +143,17 @@ class OrdersPanelTest {
         JButton button = findButton(root, label);
         assertNotNull(button, "Button not found: " + label);
         button.doClick();
+    }
+
+    private static <T extends Component> T find(Container root, Class<T> type) {
+        for (Component component : root.getComponents()) {
+            if (type.isInstance(component)) return type.cast(component);
+            if (component instanceof Container child) {
+                T nested = find(child, type);
+                if (nested != null) return nested;
+            }
+        }
+        return null;
     }
 
     private static JButton findButton(Container root, String label) {
