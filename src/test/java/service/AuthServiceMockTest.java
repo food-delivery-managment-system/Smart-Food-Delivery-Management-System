@@ -5,7 +5,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -13,6 +12,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Path;
 
 @ExtendWith(MockitoExtension.class)
 public class AuthServiceMockTest {
@@ -20,13 +21,16 @@ public class AuthServiceMockTest {
     @Mock
     private EmailService emailServiceMock;
 
-    @InjectMocks
     private AuthService authService;
+
+    @TempDir
+    private Path tempDir;
 
     private Customer testCustomer;
 
     @BeforeEach
     public void setUp() {
+        authService = new AuthService(emailServiceMock, tempDir.resolve("users.txt"));
         testCustomer = new Customer("C100", "Bailasan", "Pass123!", "bailasan@example.com", "0590000000",3.5);
     }
 

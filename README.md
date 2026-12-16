@@ -8,6 +8,14 @@ This is one Java 17 Maven project combining both supplied codebases. The core or
 - In IntelliJ IDEA: open the `pom.xml` as a project.
 - Requirements: JDK 17+ and Maven.
 - Build from this folder with `mvn clean package`.
+- In IntelliJ IDEA, run `foodDelivery.Main` to open the desktop application.
+- From PowerShell with Maven installed, run `mvn org.codehaus.mojo:exec-maven-plugin:3.5.0:java '-Dexec.mainClass=foodDelivery.Main'`.
+
+## Desktop application
+
+The first screen after sign-in is the restaurant menu. It shows meal cards with food photos, names, prices, quantity selection, and Add to cart buttons with an on-screen confirmation. The cart can be edited and reviewed before checkout, including the delivery address and total. The interface also supports order status changes, fastest-driver assignment, cash-payment recording, and notification/payment history. The demo restaurant, menu, driver, order, payment, and notification data live in memory and are reset when the application closes. Registered users are stored in the local `users.txt` file. Order confirmation and delivery status notifications use SMTP when configured; otherwise they are printed to the console.
+
+The catalog is read-only because the current backend does not provide restaurant or menu editing operations. The interface does not claim to manage those records.
 
 ## Source layout
 
@@ -25,7 +33,7 @@ This is one Java 17 Maven project combining both supplied codebases. The core or
 
 The default `AuthService` uses `SmtpEmailService` to send the registration welcome email. Delivery updates use `NotificationService`; pass it `SmtpEmailSender.fromEnvironment()` when creating it to send through the same SMTP account. Unit tests inject Mockito mocks, so they do not send real messages.
 
-For real SMTP email, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_FROM` in your local run configuration. Use a provider app password and keep credentials out of source files.
+For real SMTP email, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_FROM` in IntelliJ's **Run → Edit Configurations → Environment variables** for the `foodDelivery.Main` run configuration. Use a provider app password and keep credentials out of source files. Notifications go to the email address on the signed-in customer's account; order confirmation is sent after checkout, while out-for-delivery and delivered emails follow the order status updates. Real delivery has not been verified until valid SMTP credentials and network access are configured.
 
 ## GitHub Actions and SonarCloud
 

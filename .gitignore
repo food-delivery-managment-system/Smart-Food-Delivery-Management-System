@@ -23,3 +23,7 @@ users.txt
 
 # Archived source repository history
 _archive/
+
+# Local user data
+users.txt
+
