@@ -32,10 +32,13 @@ jobs:
           java-version: '17'
           cache: maven
 
+      
       - name: Build, test, and analyze
         working-directory: Smart-Food-Delivery-Management-System
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
           mvn --batch-mode clean verify
-          org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
+          -Dsonar.organization=food-delivery-managment-system
+          -Dsonar.projectKey=food-delivery-managment-system_Smart-Food-Delivery-Management-System
