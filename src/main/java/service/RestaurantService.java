@@ -1,9 +1,9 @@
 package service;
 
+import java.util.stream.Collectors;
 import domain.MenuItem;
 import domain.Restaurant;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class RestaurantService {
     private List<Restaurant> restaurants;
@@ -24,8 +24,6 @@ public class RestaurantService {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Restaurant not found"));
 
-        return restaurant.getMenuItems().stream()
-                .filter(MenuItem::isAvailable)
-                .collect(Collectors.toList());
+        return restaurant.getAvailableMenuItems();
     }
 }

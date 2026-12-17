@@ -1,6 +1,7 @@
 package domain;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class Restaurant {
     private String restaurantId;
@@ -26,4 +27,10 @@ public class Restaurant {
     public double getMaxDeliveryDistanceKm() { return maxDeliveryDistanceKm; }
     public double getMinOrderValue() { return minOrderValue; }
     public List<MenuItem> getMenuItems() { return menuItems; }
+
+    public List<MenuItem> getAvailableMenuItems() {
+        return menuItems.stream()
+                .filter(MenuItem::isAvailable)
+                .collect(Collectors.toList());
+    }
 }

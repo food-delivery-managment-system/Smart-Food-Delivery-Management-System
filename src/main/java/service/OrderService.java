@@ -18,6 +18,18 @@ public class OrderService {
     }
 
     public Order placeOrder(Order order) {
+        validateOrderBasics(order);
+        double deliveryDistanceKm = validateDeliveryDetails(order);
+        validateOrderItems(order);
+        validateRestaurantRequirements(order, deliveryDistanceKm);
+
+        if (statusObserver != null) {
+            order.addStatusObserver(statusObserver);
+        }
+        return order;
+    }
+
+    private void validateOrderBasics(Order order) {
         if (order == null || order.getItems() == null || order.getItems().isEmpty()) {
             throw new IllegalArgumentException("Order cannot be null or empty");
         }
@@ -25,7 +37,9 @@ public class OrderService {
         if (order.getCustomer() == null || order.getRestaurant() == null) {
             throw new IllegalArgumentException("Order must have a customer and restaurant");
         }
+    }
 
+    private double validateDeliveryDetails(Order order) {
         String deliveryAddress = order.getCustomer().getDeliveryAddress();
         if (deliveryAddress == null || deliveryAddress.isBlank()) {
             throw new IllegalArgumentException("A delivery address is required");
@@ -35,7 +49,10 @@ public class OrderService {
         if (!Double.isFinite(deliveryDistanceKm) || deliveryDistanceKm < 0) {
             throw new IllegalArgumentException("Delivery distance must be a non-negative number");
         }
+        return deliveryDistanceKm;
+    }
 
+    private void validateOrderItems(Order order) {
         for (OrderItem item : order.getItems()) {
             if (item == null || item.getMenuItem() == null) {
                 throw new IllegalArgumentException("Order items must include a menu item");
@@ -47,7 +64,9 @@ public class OrderService {
                 throw new IllegalArgumentException("Contains unavailable items");
             }
         }
+    }
 
+    private void validateRestaurantRequirements(Order order, double deliveryDistanceKm) {
         if (deliveryDistanceKm > order.getRestaurant().getMaxDeliveryDistanceKm()) {
             throw new IllegalStateException("Outside delivery zone");
         }
@@ -56,11 +75,6 @@ public class OrderService {
         if (subtotal < order.getRestaurant().getMinOrderValue()) {
             throw new IllegalStateException("Below minimum order value");
         }
-
-        if (statusObserver != null) {
-            order.addStatusObserver(statusObserver);
-        }
-        return order;
     }
 
     public void updateOrderStatus(Order order, OrderStatus newStatus) {
